@@ -1,0 +1,13 @@
+{
+  "name": "watch-mock",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "montre": "node mock-watch.mjs",
+    "veste": "node mock-jacket.mjs"
+  },
+  "dependencies": {
+    "mqtt": "^5.18.1"
+  }
+}

@@ -1,0 +1,67 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: watch-mosquitto
+    restart: unless-stopped
+    ports:
+      - "${MQTT_PORT:-1884}:1883" # ESP32, Node-RED, simulateur
+      - "${MQTT_WS_PORT:-9001}:9001" # Dashboard Angular (WebSockets)
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+
+  # Décide : chute de la montre -> alarme de la veste
+  nodered:
+    image: nodered/node-red:5.0.12
+    container_name: watch-nodered
+    restart: unless-stopped
+    network_mode: host # "localhost" dans .env désigne ainsi bien ce PC (Linux)
+    environment:
+      PORT: "${NODE_RED_PORT:-1881}"
+      MQTT_HOST: "${MQTT_HOST:-localhost}"
+      MQTT_PORT: "${MQTT_PORT:-1884}"
+      MQTT_USER: "${MQTT_USER:-}"
+      MQTT_PASS: "${MQTT_PASS:-}"
+      TOPIC_PREFIX: "${TOPIC_PREFIX:-}"
+    volumes:
+      - ./nodered:/data
+
+  # Historique : falls et minutes. Accessible seulement depuis ce PC, sans mot de passe.
+  mongodb:
+    image: mongo:7.0 # et non 8.0 : MongoDB 8 refuse de démarrer sur les noyaux Linux 6.19 à 7.0.13 (SERVER-121912)
+    container_name: watch-mongodb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27018}:27017"
+    volumes:
+      - mongodb-data:/data/db
+
+  # MQTT -> MongoDB + ThingsBoard, et l'API REST du dashboard. Ne commande pas la veste.
+  serveur:
+    image: node:22-alpine
+    container_name: watch-serveur
+    # Pas d'image à construire : si l'installation échoue (sans internet), seul ce conteneur
+    # attend et réessaie, l'alarme n'est pas touchée.
+    working_dir: /app
+    command: sh -c "cp /src/*.json /src/*.mjs . && npm install --omit=dev --no-audit --no-fund && exec node index.mjs"
+    volumes:
+      - ./serveur:/src:ro
+      - serveur-app:/app
+    restart: unless-stopped
+    network_mode: host # joint ainsi le broker, MongoDB et ThingsBoard sur "localhost"
+    environment:
+      MQTT_HOST: "${MQTT_HOST:-localhost}"
+      MQTT_PORT: "${MQTT_PORT:-1884}"
+      MQTT_USER: "${MQTT_USER:-}"
+      MQTT_PASS: "${MQTT_PASS:-}"
+      TOPIC_PREFIX: "${TOPIC_PREFIX:-}"
+      MONGO_PORT: "${MONGO_PORT:-27018}"
+      API_PORT: "${API_PORT:-3100}"
+      TB_HOST: "${TB_HOST:-localhost}"
+      TB_MQTT_PORT: "${TB_MQTT_PORT:-11883}"
+      TB_TOKEN: "${TB_TOKEN:-}"
+
+volumes:
+  mosquitto-data:
+  mongodb-data:
+  serveur-app:

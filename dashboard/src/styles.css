@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-600.css';
+
+/* Charte graphique: each token becomes Tailwind classes (bg-card, text-muted, ...). */
+@theme {
+  --color-night: #0b0f19;
+  --color-card: #151b2b;
+  --color-line: #232d42;
+  --color-accent: #00e5ff;
+  --color-heart: #ff4d6d;
+  --color-oxygen: #10b981;
+  --color-warning: #f59e0b;
+  --color-ink: #f8fafc;
+  --color-muted: #94a3b8;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-night font-sans text-ink antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply min-w-0 rounded-xl border border-line bg-card p-5;
+  }
+  .metric {
+    @apply font-mono font-semibold tabular-nums;
+  }
+  .btn {
+    @apply rounded-lg border border-line px-4 py-2.5 text-sm font-medium transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent hover:bg-accent/85;
+    color: var(--color-night);
+  }
+}
+
+/* One beat per real heartbeat: the duration is set from the live BPM. */
+@keyframes heartbeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.18);
+  }
+}
+.heartbeat {
+  animation: heartbeat var(--beat, 1s) ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .heartbeat {
+    animation: none;
+  }
+}

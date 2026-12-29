@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.angular/
+.env
+.pio/
+firmware/*/include/config_local.h
+dashboard/src/app/core/broker.generated.ts
+# Node-RED: only the flow and its settings are source files
+nodered/*
+!nodered/flows.json
+!nodered/flows_cred.json
+!nodered/settings.js
+# Réglages de l'éditeur et notes de session
+.idea/
+.memsearch/

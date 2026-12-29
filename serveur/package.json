@@ -1,0 +1,15 @@
+{
+  "name": "p13-serveur",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test",
+    "thingsboard": "node thingsboard-install.mjs"
+  },
+  "dependencies": {
+    "mongodb": "^7.0.0",
+    "mqtt": "^5.18.1"
+  }
+}

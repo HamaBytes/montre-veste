@@ -1,0 +1,316 @@
+[
+    {
+        "id": "flow_p13",
+        "type": "tab",
+        "label": "Montre -> veste",
+        "disabled": false,
+        "info": "La montre signale, Node-RED décide, la veste obéit. Voir README.md. Les topics sont dans les variables d'environnement de cet onglet.",
+        "env": [
+            {
+                "name": "T_CHUTE",
+                "value": "${TOPIC_PREFIX}p13/node1/event",
+                "type": "env"
+            },
+            {
+                "name": "T_STATUS",
+                "value": "${TOPIC_PREFIX}p13/node1/status",
+                "type": "env"
+            },
+            {
+                "name": "T_ACK",
+                "value": "${TOPIC_PREFIX}p13/app/ack",
+                "type": "env"
+            },
+            {
+                "name": "T_VESTE",
+                "value": "${TOPIC_PREFIX}p13/node2/cmd",
+                "type": "env"
+            },
+            {
+                "name": "T_ALERTE",
+                "value": "${TOPIC_PREFIX}p13/alert",
+                "type": "env"
+            }
+        ]
+    },
+    {
+        "id": "broker_p13",
+        "type": "mqtt-broker",
+        "name": "Broker (.env)",
+        "broker": "${MQTT_HOST}",
+        "port": "${MQTT_PORT}",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "15",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "in_event",
+        "type": "mqtt in",
+        "z": "flow_p13",
+        "name": "Montre : chute",
+        "topic": "${T_CHUTE}",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker_p13",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "src_event"
+            ]
+        ]
+    },
+    {
+        "id": "src_event",
+        "type": "change",
+        "z": "flow_p13",
+        "name": "event",
+        "rules": [
+            {
+                "t": "set",
+                "p": "source",
+                "pt": "msg",
+                "to": "event",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 330,
+        "y": 100,
+        "wires": [
+            [
+                "decide"
+            ]
+        ]
+    },
+    {
+        "id": "in_status",
+        "type": "mqtt in",
+        "z": "flow_p13",
+        "name": "Montre : status",
+        "topic": "${T_STATUS}",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker_p13",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 160,
+        "wires": [
+            [
+                "src_status"
+            ]
+        ]
+    },
+    {
+        "id": "src_status",
+        "type": "change",
+        "z": "flow_p13",
+        "name": "status",
+        "rules": [
+            {
+                "t": "set",
+                "p": "source",
+                "pt": "msg",
+                "to": "status",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 330,
+        "y": 160,
+        "wires": [
+            [
+                "decide"
+            ]
+        ]
+    },
+    {
+        "id": "in_ack",
+        "type": "mqtt in",
+        "z": "flow_p13",
+        "name": "Dashboard : alarme arrêtée",
+        "topic": "${T_ACK}",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker_p13",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 220,
+        "wires": [
+            [
+                "src_ack"
+            ]
+        ]
+    },
+    {
+        "id": "src_ack",
+        "type": "change",
+        "z": "flow_p13",
+        "name": "ack",
+        "rules": [
+            {
+                "t": "set",
+                "p": "source",
+                "pt": "msg",
+                "to": "ack",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 330,
+        "y": 220,
+        "wires": [
+            [
+                "decide"
+            ]
+        ]
+    },
+    {
+        "id": "tick",
+        "type": "inject",
+        "z": "flow_p13",
+        "name": "toutes les 5 s",
+        "props": [
+            {
+                "p": "source",
+                "v": "tick",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "3",
+        "topic": "",
+        "x": 140,
+        "y": 280,
+        "wires": [
+            [
+                "decide"
+            ]
+        ]
+    },
+    {
+        "id": "decide",
+        "type": "function",
+        "z": "flow_p13",
+        "name": "Décision",
+        "func": "// Décide de l'alarme de la veste. C'est le SEUL endroit qui commande la veste.\n//\n//   montre SUSPECT          -> jaune + voix \"levez-vous\"\n//   montre CONFIRMED        -> rouge + voix \"au secours\" et SOS\n//   CANCELLED (s'est relevé) ou app/ack -> vert\n//   montre muette > 30 s    -> jaune sans son (capteur hors ligne)\n//\n// Sécurité : une montre qui redémarre et dit NORMAL n'éteint PAS une alarme.\n// CANCELLED n'arrive qu'AVANT la confirmation, quand la montre voit la personne\n// marcher. Une alarme confirmée ne s'arrête que depuis le dashboard (app/ack).\n\nconst OFFLINE_MS = 30000;   // 3 status manqués (un toutes les 10 s)\nconst REPEAT_MS = 30000;    // on répète l'ordre au cas où un message s'est perdu\n\nconst now = Date.now();\nconst s = context.get('s') || { state: 'NORMAL', id: 0, closed: [], lastSeen: now };\nconst p = msg.payload || {};\nlet resendAck = null;\n\nfunction raise(state, id) {\n    // Déjà CONFIRMED : une nouvelle suspicion ne doit pas baisser l'alarme.\n    if (!(state === 'SUSPECT' && s.state === 'CONFIRMED')) s.state = state;\n    s.id = id;\n}\nfunction close(id) {\n    s.closed = s.closed.filter(x => x !== id).concat(id).slice(-20);\n    if (id === s.id) s.state = 'NORMAL';\n}\nconst isAlert = x => x === 'SUSPECT' || x === 'CONFIRMED';\n\nif (msg.source === 'event') {\n    s.lastSeen = now;\n    // SUSPECT = toujours une nouvelle chute, même si le numéro a déjà servi\n    if (p.state === 'SUSPECT') s.closed = s.closed.filter(x => x !== p.event_id);\n    if (p.state === 'CANCELLED') close(p.event_id);\n    else if (isAlert(p.state) && !s.closed.includes(p.event_id)) raise(p.state, p.event_id);\n} else if (msg.source === 'ack') {\n    close(p.event_id);\n} else if (msg.source === 'status' && p.online === true) {\n    s.lastSeen = now;\n    if (isAlert(p.state)) {\n        if (!s.closed.includes(p.event_id)) raise(p.state, p.event_id);      // event manqué\n        else if (!msg.retain) resendAck = { payload: { event_id: p.event_id, by: 'node-red' } }; // ack manqué\n    }\n}\n\nconst offline = now - s.lastSeen > OFFLINE_MS;\nlet cmd = { led: 'green', voice: 'off' };\nif (s.state === 'CONFIRMED') cmd = { led: 'red', voice: 'help' };\nelse if (s.state === 'SUSPECT') cmd = { led: 'yellow', voice: 'check' };\nelse if (offline) cmd = { led: 'yellow', voice: 'off' };\n\nconst alert = { state: s.state, event_id: s.id };\nconst key = JSON.stringify([cmd, alert]);\nconst send = key !== s.lastKey || now - (s.lastSent || 0) >= REPEAT_MS;\nif (send) { s.lastKey = key; s.lastSent = now; }\ncontext.set('s', s);\n\nnode.status({\n    fill: cmd.led, shape: 'dot',\n    text: s.state + (offline ? ' (montre hors ligne)' : '') + ' #' + s.id,\n});\nreturn [send ? { payload: cmd } : null, send ? { payload: alert } : null, resendAck];\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 180,
+        "wires": [
+            [
+                "out_cmd"
+            ],
+            [
+                "out_alert"
+            ],
+            [
+                "out_ack"
+            ]
+        ]
+    },
+    {
+        "id": "out_cmd",
+        "type": "mqtt out",
+        "z": "flow_p13",
+        "name": "Veste : LED, voix",
+        "topic": "${T_VESTE}",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker_p13",
+        "x": 740,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "out_alert",
+        "type": "mqtt out",
+        "z": "flow_p13",
+        "name": "Alerte en cours",
+        "topic": "${T_ALERTE}",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker_p13",
+        "x": 740,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "out_ack",
+        "type": "mqtt out",
+        "z": "flow_p13",
+        "name": "Rappel à la montre",
+        "topic": "${T_ACK}",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker_p13",
+        "x": 740,
+        "y": 240,
+        "wires": []
+    }
+]

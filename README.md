@@ -90,12 +90,12 @@ Voir les données : `docker exec -it watch-mongodb mongosh p13`, puis `db.falls.
 
 ## Avec les vraies cartes
 
-1. Dans `.env`, `MQTT_HOST` = IP du PC du broker (`hostname -I`), sur le même Wi-Fi 2,4 GHz. L'IP peut changer (DHCP).
+1. Connecter le PC à un Wi-Fi 2,4 GHz. Au moment de compiler, les cartes reçoivent ce Wi-Fi et l'adresse du PC. Pour cela, laisser dans `.env` `WIFI_SSID=''` et `MQTT_HOST='localhost'`. Autre Wi-Fi, ou broker sur un autre PC : remplir ces lignes. Si le PC change de Wi-Fi ou d'adresse (DHCP), reflasher les cartes.
 2. `docker compose up -d` (à relancer après chaque changement de `.env`). Relancer aussi le dashboard.
 3. Ouvrir `firmware/montre` puis `firmware/veste` dans CLion, compiler et flasher l'environnement `az-delivery-devkit-v4` (montre, ESP32) ou `esp32-c3-devkitm-1` (veste, ESP32-C3).
 4. Moniteur série de la montre : `f` rejoue une vraie chute, `t` un coup sur la table, `w` se relever, `n` arrête la simulation.
 
-La compilation s'arrête avec un message si le Wi-Fi n'est pas rempli ou si `MQTT_HOST` vaut `localhost`.
+La compilation s'arrête avec un message si le Wi-Fi du PC ou son mot de passe est illisible. Test du script : `python3 firmware/test_config_env.py`.
 Avec le broker de l'équipe : reprendre les lignes en fin de `.env`. Le dashboard a aussi besoin de ses WebSockets (`MQTT_WS_PORT`).
 Avec Wokwi : `MQTT_HOST='test.mosquitto.org'`, `MQTT_PORT=1883`, `MQTT_WS_PORT=8080`, `TOPIC_PREFIX='hama7/'` (non testé ; broker public, sans données personnelles).
 

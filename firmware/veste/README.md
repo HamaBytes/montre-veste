@@ -50,7 +50,7 @@ Voix de synthèse : Piper, modèle `fr-siwis-medium` (données SIWIS, CC-BY 4.0,
 ## 2. À vérifier avant de flasher
 
 1. **La LED de la carte** : lancer l'environnement `test_voix`. Elle doit faire rouge, vert, bleu. Rien : changer `PIN_LED` dans `include/led.h`. Rouge et vert inversés : `LED_ORDER = LED_COLOR_ORDER_RGB`.
-2. Remplir `montre_veste/.env` : `WIFI_SSID`, `WIFI_PASSWORD`, **`MQTT_HOST` = IP du PC du broker** (`hostname -I` sur ce PC). ESP32 et PC sur le même Wi-Fi (2,4 GHz).
+2. Connecter le PC au Wi-Fi 2,4 GHz : la carte reçoit ce Wi-Fi et l'adresse du PC. Broker sur un autre PC : mettre **son IP dans `MQTT_HOST`** (`montre_veste/.env`).
 3. Chez le collègue : Mosquitto doit écouter sur `0.0.0.0:1883` avec `allow_anonymous true`, et le pare-feu doit laisser passer 1883.
 
 ## 3. Environnements PlatformIO

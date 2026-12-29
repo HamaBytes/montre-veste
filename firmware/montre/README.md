@@ -73,7 +73,7 @@ Essai : `f`, attendre 10 s → `CONFIRMED`. Ou `f`, puis `w` → `CANCELLED`.
 
 ## Avant de flasher
 
-Remplir `montre_veste/.env`. Environnements : `az-delivery-devkit-v4` (vraie carte), `wokwi` (simulation, sans MAX30100 : il n'existe pas dans Wokwi), `regles` (vraie carte, sans le modèle, pour comparer).
+Wi-Fi et broker : ceux du PC qui flashe, sauf si `montre_veste/.env` en impose d'autres. Environnements : `az-delivery-devkit-v4` (vraie carte), `wokwi` (simulation, sans MAX30100 : il n'existe pas dans Wokwi), `regles` (vraie carte, sans le modèle, pour comparer).
 
 ## TinyML
 
